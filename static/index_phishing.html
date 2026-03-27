@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PhishGuard - Advanced URL Analysis</title>
+    <!-- FIXED: Correct path to CSS file -->
+    <link rel="stylesheet" href="/static/style_phishing.css">
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo">
+                <div class="shield-icon">🛡</div>
+                PhishGuard
+            </div>
+            <ul class="nav-links">
+                <li><a href="#home">Home</a></li>
+                <li><a href="#scan">Scan</a></li>
+                <li><a href="#statistics">Statistics</a></li>
+                <li><a href="#about">About</a></li>
+            </ul>
+            <div class="auth-section">
+                <div class="auth-buttons" id="authButtons">
+                    <button class="btn btn-outline" onclick="showModal('login')">Login</button>
+                    <button class="btn btn-primary" onclick="showModal('signup')">Sign Up</button>
+                </div>
+                <div class="user-info" id="userInfo" style="display: none;">
+                    <div class="user-avatar" id="userAvatar">U</div>
+                    <span id="userName">User</span>
+                    <button class="btn btn-outline" onclick="logout()">Logout</button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <!-- Hero Section -->
+        <div class="hero-section" id="home">
+            <h1 class="hero-title">Advanced Phishing Detection</h1>
+            <p class="hero-subtitle">Analyze URLs with machine learning to detect phishing attempts and malicious websites</p>
+        </div>
+
+        <!-- Statistics Section -->
+        <div class="stats-section" id="statistics">
+            <div class="stat-card">
+                <div class="stat-number" id="scannedUrls">0</div>
+                <div class="stat-label">URLs Scanned</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="detectedThreats">0</div>
+                <div class="stat-label">Threats Detected</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">99.2%</div>
+                <div class="stat-label">Accuracy Rate</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">24/7</div>
+                <div class="stat-label">Protection</div>
+            </div>
+        </div>
+
+        <!-- Model Upload Section (Visible for logged-in users) -->
+        <div class="model-upload-section" id="modelSection" style="display: none;">
+            <h3 style="margin-bottom: 1rem; color: #2d3748;">🤖 Custom ML Model</h3>
+            <div class="model-status">
+                <div class="model-indicator" id="modelIndicator"></div>
+                <span id="modelStatus">No custom model loaded</span>
+            </div>
+            <div class="upload-area" onclick="document.getElementById('modelInput').click()">
+                <div class="upload-icon">🧠</div>
+                <p><strong>Upload your trained model</strong></p>
+                <p style="color: #a0aec0; margin-top: 0.5rem;">Supported: .pkl, .joblib files</p>
+                <input type="file" id="modelInput" accept=".pkl,.joblib" style="display: none;" onchange="handleModelUpload(event)">
+            </div>
+        </div>
+
+        <!-- Analysis Tabs Section -->
+        <div class="analysis-container" id="scan">
+            <div class="tab-navigation">
+                <button class="tab-btn active" onclick="switchTab('url')" data-tab="url">
+                    🌐 URL
+                </button>
+                <button class="tab-btn" onclick="switchTab('file')" data-tab="file">
+                    📁 File
+                </button>
+                <button class="tab-btn" onclick="switchTab('search')" data-tab="search">
+                    🔍 Search
+                </button>
+            </div>
+
+            <!-- URL Analysis Tab -->
+            <div class="tab-content active" id="urlTab">
+                <div class="url-section">
+                    <h3 style="margin-bottom: 1.5rem; color: #2d3748;">Enter URL to Analyze</h3>
+                    <div class="url-input-container">
+                        <input type="url" class="url-input" id="urlInput" placeholder="Enter URL to analyze (e.g., https://example.com)">
+                        <button class="analyze-btn" id="analyzeBtn" onclick="analyzeUrl()">
+                            <span id="btnText">Analyze</span>
+                        </button>
+                    </div>
+                    <p style="color: #718096; font-size: 0.9rem;">Enter a suspicious URL to check if it's safe or potentially malicious</p>
+                </div>
+            </div>
+
+            <!-- File Upload Tab -->
+            <div class="tab-content" id="fileTab">
+                <div class="file-section">
+                    <h3 style="margin-bottom: 1.5rem; color: #2d3748;">Upload File with URLs</h3>
+                    <div class="upload-area" id="uploadArea" onclick="document.getElementById('fileInput').click()">
+                        <div class="upload-icon">📄</div>
+                        <p><strong>Click to upload</strong> or drag and drop a file</p>
+                        <p style="color: #a0aec0; margin-top: 0.5rem;">Supported: .txt, .csv files (max 100 URLs)</p>
+                        <input type="file" id="fileInput" accept=".txt,.csv" style="display: none;" onchange="handleFileUpload(event)">
+                    </div>
+                    <div id="filePreview" style="display: none; margin-top: 1rem;">
+                        <h4>File Preview:</h4>
+                        <div id="fileContent" style="background: #f7fafc; padding: 1rem; border-radius: 10px; margin-top: 0.5rem; max-height: 200px; overflow-y: auto;"></div>
+                        <button class="btn btn-primary" onclick="analyzeFileUrls()" style="margin-top: 1rem;">Analyze All URLs</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Search History Tab -->
+            <div class="tab-content" id="searchTab">
+                <div class="search-section">
+                    <h3 style="margin-bottom: 1.5rem; color: #2d3748;">Search History</h3>
+                    <div class="search-history" id="searchHistory">
+                        <p style="color: #718096; text-align: center; padding: 2rem;">No search history available. Start analyzing URLs to see your history here.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Results Section (shown after analysis) -->
+        <div class="results-section" id="resultsSection">
+            <div class="result-card">
+                <div class="loading" id="loadingSection">
+                    <div class="spinner"></div>
+                    <p>Analyzing URL with machine learning models...</p>
+                </div>
+                <div id="resultContent" style="display: none;">
+                    <div class="result-header">
+                        <div>
+                            <div class="result-url" id="resultUrl"></div>
+                            <div class="scan-status" id="scanStatus">
+                                <span id="statusIcon"></span>
+                                <span id="statusText"></span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="result-grid">
+                        <!-- ML Model Results -->
+                        <div class="feature-card">
+                            <h3 class="card-title">🤖 ML Model Results</h3>
+                            <ul class="feature-list">
+                                <li class="feature-item">
+                                    <span class="feature-name">Classification</span>
+                                    <span class="feature-value" id="classification">-</span>
+                                </li>
+                                <li class="feature-item">
+                                    <span class="feature-name">Confidence Score</span>
+                                    <span class="feature-value" id="confidence">-</span>
+                                </li>
+                                <li class="feature-item">
+                                    <span class="feature-name">Risk Level</span>
+                                    <span class="feature-value" id="riskLevel">-</span>
+                                </li>
+                            </ul>
+                            <div class="confidence-meter">
+                                <div class="confidence-fill" id="confidenceFill"></div>
+                            </div>
+                        </div>
+                        <!-- URL Features -->
+                        <div class="feature-card">
+                            <h3 class="card-title">🔍 URL Features</h3>
+                            <ul class="feature-list" id="urlFeatures">
+                                <!-- Features will be populated dynamically -->
+                            </ul>
+                        </div>
+                        <!-- Analysis Details -->
+                        <div class="feature-card">
+                            <h3 class="card-title">📊 Analysis Details</h3>
+                            <ul class="feature-list">
+                                <li class="feature-item">
+                                    <span class="feature-name">Domain Age</span>
+                                    <span class="feature-value" id="domainAge">-</span>
+                                </li>
+                                <li class="feature-item">
+                                    <span class="feature-name">SSL Certificate</span>
+                                    <span class="feature-value" id="sslStatus">-</span>
+                                </li>
+                                <li class="feature-item">
+                                    <span class="feature-name">Redirect Count</span>
+                                    <span class="feature-value" id="redirectCount">-</span>
+                                </li>
+                                <li class="feature-item">
+                                    <span class="feature-name">Suspicious Keywords</span>
+                                    <span class="feature-value" id="suspiciousKeywords">-</span>
+                                </li>
+                            </ul>
+                        </div>
+                        <!-- Security Recommendations -->
+                        <div class="feature-card">
+                            <h3 class="card-title">⚠️ Security Recommendations</h3>
+                            <div id="recommendations">
+                                <!-- Recommendations will be populated dynamically -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Authentication Modal -->
+    <div id="authModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal()">&times;</span>
+            <div class="modal-header">
+                <h2 class="modal-title" id="modalTitle">Login</h2>
+                <p style="color: #718096;">Access advanced features and save your analysis history</p>
+            </div>
+            <form id="authForm">
+                <div class="form-group">
+                    <label class="form-label" for="email">Email</label>
+                    <input type="email" class="form-input" id="email" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="password">Password</label>
+                    <input type="password" class="form-input" id="password" required>
+                </div>
+                <div class="form-group" id="confirmPasswordGroup" style="display: none;">
+                    <label class="form-label" for="confirmPassword">Confirm Password</label>
+                    <input type="password" class="form-input" id="confirmPassword">
+                </div>
+                <button type="submit" class="form-submit" id="submitBtn">Login</button>
+            </form>
+            <div class="modal-switch">
+                <span id="switchText">Don't have an account?</span>
+                <a href="#" id="switchLink" onclick="toggleAuthMode()">Sign Up</a>
+            </div>
+        </div>
+    </div>
+
+<!-- Should be at the bottom of your HTML file -->
+<script src="/static/main_JS.js?v=<?php echo time(); ?>"></script>
+
+
+</body>
+</html>

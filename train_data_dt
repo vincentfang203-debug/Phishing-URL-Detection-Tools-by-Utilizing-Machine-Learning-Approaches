@@ -1,0 +1,33 @@
+# Run this in your Python environment to check your training data format
+import pandas as pd
+
+# Load your training data
+df = pd.read_csv("train_data.xls")
+
+print("=== TRAINING DATA ANALYSIS ===")
+print(f"Dataset shape: {df.shape}")
+print(f"Columns: {list(df.columns)}")
+
+print("\n=== CLASS DISTRIBUTION ===")
+print(df['class'].value_counts())
+
+print("\n=== SAMPLE LEGITIMATE WEBSITES (class=0) ===")
+legitimate_samples = df[df['class'] == 0].head(3)
+for idx, row in legitimate_samples.iterrows():
+    print(f"\nLegitimate sample {idx}:")
+    for col in df.columns[:-1]:  # Exclude 'class' column
+        print(f"  {col}: {row[col]}")
+
+print("\n=== SAMPLE PHISHING WEBSITES (class=1) ===")
+phishing_samples = df[df['class'] == 1].head(3)
+for idx, row in phishing_samples.iterrows():
+    print(f"\nPhishing sample {idx}:")
+    for col in df.columns[:-1]:  # Exclude 'class' column
+        print(f"  {col}: {row[col]}")
+
+print("\n=== FEATURE STATISTICS ===")
+print("Mean values by class:")
+print(df.groupby('class').mean())
+
+print("\n=== FIRST FEW ROWS ===")
+print(df.head())
